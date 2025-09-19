@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calculadora de Custo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Fonte padrão do sistema */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #74ABE2, #5563DE);
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .main {
+            width: 100vw;
+        }
+
+        /* Container principal */
+        .container {
+            width: 70%;
+            max-width: 1000px;
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            margin: 0 auto;
+        }
+
+        /* Títulos */
+        h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+
+        h4 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Itens do formulário */
+        .item {
+            margin-bottom: 25px;
+        }
+
+        .item label {
+            display: block;
+            font-size: 1.5rem;
+            margin-bottom: 4 px;
+        }
+
+        /* Inputs grandes e valores enormes */
+        .input-compra,
+        .input-venda,
+        .input-custo {
+            width: 100%;
+            font-size: 2.5rem;
+            /* números gigantes */
+            padding: 20px 15px;
+            /* altura maior */
+            height: 70px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            text-align: left;
+            transition: border 0.3s;
+        }
+
+        .input-compra:focus,
+        .input-venda:focus,
+        .input-custo:focus {
+            border-color: #5563DE;
+            outline: none;
+        }
+
+        /* Seção Juros e Comissões */
+        .juros {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .juros-item {
+            flex: 1;
+        }
+
+        .juros-item label {
+            display: block;
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .mySelect {
+            width: 100%;
+            height: 60px;
+            font-size: 1.8rem;
+            border-radius: 10px;
+            padding: 5px 10px;
+            border: 2px solid #ccc;
+        }
+
+        /* Custo atual */
+        .custo-atual {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        /* Resultados */
+        .result {
+            text-align: right;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .result.positivo {
+            color: green;
+        }
+
+        .result.negativo {
+            color: red;
+        }
+
+        /* Botões grandes e estilosos */
+        .button {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 20px 0;
+            font-size: 2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .calcular {
+            background-color: #5563DE;
+            color: #fff;
+        }
+
+        .calcular:hover {
+            background-color: #3b4ab8;
+        }
+
+        .clear {
+            background-color: #f44336;
+            color: #fff;
+        }
+
+        .clear:hover {
+            background-color: #c62828;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                width: 90%;
+                padding: 20px;
+            }
+
+            .input-compra,
+            .input-venda,
+            .input-custo {
+                font-size: 2rem;
+                height: 60px;
+            }
+
+            .mySelect {
+                font-size: 1.5rem;
+                height: 50px;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            .custo-atual {
+                font-size: 2rem;
+            }
+
+            .result {
+                font-size: 1rem;
+            }
+
+            .btn {
+                font-size: 1.8rem;
+                padding: 15px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="main">
+        <div class="container">
+            <div class="item">
+                <label for="compra">Compra</label>
+                <input id="compra" class="input-compra" type="text" placeholder="0,00">
+            </div>
+
+            <div class="item">
+                <label for="venda">Venda</label>
+                <input id="venda" class="input-venda" type="text" placeholder="0,00">
+            </div>
+
+            <div class="item">
+                <label for="custo">Custo Anterior</label>
+                <input id="custo" class="input-custo" type="text" placeholder="0,00">
+            </div>
+
+            <div class="juros">
+                <div class="juros-item">
+                    <label for="comissao">Comissão</label>
+
+                    <select id="comissao" class="mySelect">
+                        <option>0%</option>
+                        <option>1%</option>
+                        <option>1.5%</option>
+                        <option>2%</option>
+                        <option>3%</option>
+                        <option>3.5%</option>
+                        <option>4%</option>
+                        <option>4.5%</option>
+                        <option>5%</option>
+                        <option>6%</option>
+                        <option>6.5%</option>
+                    </select>
+                </div>
+
+                <div class="juros-item">
+                    <label for="cartao">Juros Cartão</label>
+                    <select id="cartao" class="mySelect">
+                        <option>0%</option>
+                        <option>1%</option>
+                        <option>1.5%</option>
+                        <option>2%</option>
+                        <option>3%</option>
+                        <option>3.5%</option>
+                        <option>4%</option>
+                        <option>4.5%</option>
+                        <option>5%</option>
+                        <option>6%</option>
+                        <option>6.5%</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="item">
+                <label>Custo Atual</label>
+                <div class="custo-atual"></div>
+            </div>
+
+            <section class="result"></section>
+
+            <div class="button">
+                <button class="calcular btn">Calcular</button>
+                <button class="clear btn">Limpar</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
