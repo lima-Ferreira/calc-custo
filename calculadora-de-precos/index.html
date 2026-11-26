@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora de preços</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, "Segoe UI", sans-serif;
+      color: #182b2b;
+      background: #eef3f1;
+      line-height: 1.5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(920px, calc(100% - 32px)); margin: clamp(20px, 7vh, 68px) auto; }
+    h1 { font-size: clamp(1.8rem, 4.5vw, 2.8rem); letter-spacing: -.045em; line-height: 1.15; margin: 0 0 7px; }
+    header p, .help { margin: 0; color: #475f5b; }
+    form { margin: 24px 0 16px; padding: clamp(16px, 4vw, 28px); border: 1px solid #d4e0da; border-radius: 18px; background: #fff; }
+    fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+    fieldset + fieldset { margin-top: 24px; }
+    legend { font-weight: 700; margin-bottom: 10px; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px; }
+    label { display: block; color: #324b47; font-size: .9rem; font-weight: 600; }
+    label[hidden] { display: none; }
+    .field { display: flex; align-items: center; margin-top: 4px; border: 1px solid #8ca39a; border-radius: 9px; padding: 0 10px; }
+    .field:focus-within { outline: 2px solid #17624f; outline-offset: 2px; }
+    .field span { color: #475f5b; }
+    input, select { min-width: 0; width: 100%; padding: 10px 8px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .tax-fields { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+    .field:has([aria-invalid="true"]) { border-color: #a03732; }
+    .help { margin-top: 8px; font-size: .85rem; }
+    .error { margin: 12px 0 0; color: #a03732; font-size: .9rem; }
+    .error:empty { display: none; }
+    .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); gap: 10px; }
+    .result { min-width: 0; border: 1px solid #d4e0da; padding: 14px 16px; border-radius: 12px; background: #fff; }
+    .result.is-price { background: #f7fbf9; }
+    .result span { display: block; color: #35534a; font-size: .9rem; font-weight: 600; }
+    output { display: block; font-size: clamp(1.25rem, 3.2vw, 1.75rem); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .share { margin-top: 16px; }
+    button { padding: 10px 14px; border: 0; border-radius: 9px; background: #17624f; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+    button:disabled { background: #dbe5e0; color: #475f5b; cursor: default; }
+    button:focus-visible, textarea:focus-visible { outline: 2px solid #17624f; outline-offset: 3px; }
+    textarea { display: block; width: min(100%, 400px); margin-top: 8px; padding: 8px; font: inherit; }
+    textarea[hidden], #copia-estado:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Calculadora de preços</h1>
+      <p>Informe o custo de uma unidade e as margens para calcular os preços de venda.</p>
+    </header>
+
+    <form id="calculadora" novalidate>
+      <fieldset>
+        <legend>Valores por unidade</legend>
+        <div class="fields">
+          <label for="produto">Valor do produto
+            <span class="field"><span aria-hidden="true">R$</span><input id="produto" inputmode="decimal" placeholder="0,00" autocomplete="off"></span>
+          </label>
+          <label for="ipi">Alíquota do IPI
+            <span class="field"><input id="ipi" inputmode="decimal" placeholder="Ex.: 3,25" autocomplete="off"><span aria-hidden="true">%</span></span>
+          </label>
+          <label for="frete">Valor do frete
+            <span class="field"><span aria-hidden="true">R$</span><input id="frete" inputmode="decimal" placeholder="0,00" autocomplete="off"></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Imposto</legend>
+        <div class="fields tax-fields">
+          <label for="aliquota">Alíquota
+            <span class="field">
+              <select id="aliquota">
+                <option value="0">Sem imposto</option>
+                <option value="10.76">Norte e Nordeste · Celular · 10,76%</option>
+                <option value="10.84">Norte e Nordeste · 10,84%</option>
+                <option value="11.93">Sul e Sudeste · 11,93%</option>
+                <option value="4.53">Próprio Estado · 4,53%</option>
+                <option value="4.666">Próprio Estado · Simples · 4,666%</option>
+                <option value="4.16">Cesta Básica · Norte e Nordeste · 4,16%</option>
+                <option value="4.20">Cesta Básica · Centro-Oeste · 4,20%</option>
+                <option value="5.12">Cesta Básica · Sul e Sudeste · 5,12%</option>
+                <option value="5.33">Cesta Básica · Sul e Sudeste · Base 30% · 5,33%</option>
+                <option value="6.88">Cesta Básica · CST 300 · Origem 4% · 6,88%</option>
+                <option value="13.69">Cesta Básica · CST 300 · Origem 4% · 13,69%</option>
+                <option value="15.54">Carga tributária · CST 100 ou 200 · 15,54%</option>
+                <option value="13.69">Carga tributária · Origem 4% · 13,69%</option>
+                <option value="personalizada">Digitar alíquota personalizada</option>
+              </select>
+            </span>
+          </label>
+          <label for="base">Base (%)
+            <span class="field"><input id="base" inputmode="decimal" value="40" autocomplete="off" aria-describedby="base-ajuda"><span aria-hidden="true">%</span></span>
+          </label>
+          <label for="aliquota-personalizada" id="campo-aliquota-personalizada" hidden>Alíquota personalizada
+            <span class="field"><input id="aliquota-personalizada" inputmode="decimal" placeholder="Ex.: 10,84" autocomplete="off"><span aria-hidden="true">%</span></span>
+          </label>
+        </div>
+        <p class="help" id="base-ajuda">Uma base de 40% aumenta em 40% a soma de produto, IPI e frete para calcular o imposto.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Margens sobre o custo</legend>
+        <div class="fields">
+          <label for="margem-avista">Margem à vista
+            <span class="field"><input id="margem-avista" inputmode="decimal" placeholder="Ex.: 25" autocomplete="off"><span aria-hidden="true">%</span></span>
+          </label>
+          <label for="margem-aprazo">Margem a prazo
+            <span class="field"><input id="margem-aprazo" inputmode="decimal" placeholder="Ex.: 35" autocomplete="off"><span aria-hidden="true">%</span></span>
+          </label>
+        </div>
+      </fieldset>
+      <p id="erro" class="error" role="status"></p>
+    </form>
+
+    <section class="results" aria-label="Resultado do cálculo">
+      <div class="result">
+        <span id="rotulo-custo">Custo unitário</span>
+        <output id="custo" for="produto ipi frete base aliquota aliquota-personalizada" aria-labelledby="rotulo-custo">—</output>
+      </div>
+      <div class="result is-price">
+        <span id="rotulo-vista">Preço à vista</span>
+        <output id="avista" for="produto ipi frete margem-avista" aria-labelledby="rotulo-vista">—</output>
+      </div>
+      <div class="result is-price">
+        <span id="rotulo-prazo">Preço a prazo</span>
+        <output id="aprazo" for="produto ipi frete margem-aprazo" aria-labelledby="rotulo-prazo">—</output>
+      </div>
+    </section>
+    <div class="share">
+      <button id="copiar" type="button" disabled>Copiar preços</button>
+      <p id="copia-estado" class="help" role="status"></p>
+      <textarea id="texto-precos" rows="2" aria-label="Preços para a supervisão" readonly hidden></textarea>
+    </div>
+    <p class="help">O custo é arredondado para cima ao real inteiro antes de aplicar as margens.</p>
+  </main>
+  <script>
+"use strict";
+
+const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const elemento = (id) => document.getElementById(id);
+
+function lerCentavos(texto) {
+  const entrada = texto.trim().replace(/^R\$\s*/i, "");
+  if (!entrada) return null;
+
+  let normalizado;
+  if (/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(entrada)) {
+    normalizado = entrada.replace(/\./g, "").replace(",", ".");
+  } else if (/^\d+\.\d{1,2}$/.test(entrada)) {
+    normalizado = entrada;
+  } else {
+    return NaN;
+  }
+
+  const [inteiros, fracao = ""] = normalizado.split(".");
+  const centavos = Number(inteiros + fracao.padEnd(2, "0"));
+  return Number.isSafeInteger(centavos) ? centavos : NaN;
+}
+
+function lerPercentual(texto) {
+  const entrada = texto.trim().replace(/\s*%$/, "");
+  if (!entrada) return null;
+  if (!/^-?\d+(?:[,.]\d+)?$/.test(entrada)) return NaN;
+  const percentual = Number(entrada.replace(",", "."));
+  return Number.isFinite(percentual) && percentual >= -100 ? percentual : NaN;
+}
+
+function lerAliquota(texto) {
+  const percentual = lerPercentual(texto);
+  return percentual < 0 || percentual > 100 ? NaN : percentual;
+}
+
+function calcularIpiCentavos(produtoCentavos, aliquotaIpi) {
+  const valor = produtoCentavos * (aliquotaIpi / 100);
+  // Despreza a fração de centavo para reproduzir o subtotal informado.
+  return Math.trunc(valor + Math.abs(valor) * Number.EPSILON);
+}
+
+function calcularAvista(custo, margem) {
+  const inteiro = Math.ceil(custo * (1 + margem / 100));
+  return inteiro - (inteiro % 10) + 9.9;
+}
+
+function calcularAprazo(custo, margem) {
+  return Math.ceil((custo * (1 + margem / 100)) / 10) * 10;
+}
+
+function exibir(id, valor) {
+  elemento(id).textContent = Number.isFinite(valor) ? moeda.format(valor) : "—";
+}
+
+function lerCampo(id, converter) {
+  const campo = elemento(id);
+  const valor = converter(campo.value);
+  if (Number.isNaN(valor)) campo.setAttribute("aria-invalid", "true");
+  else campo.removeAttribute("aria-invalid");
+  return valor;
+}
+
+function atualizar() {
+  const produto = lerCampo("produto", lerCentavos);
+  const aliquotaIpi = lerCampo("ipi", lerAliquota);
+  const ipi = calcularIpiCentavos(produto, aliquotaIpi ?? 0);
+  const frete = lerCampo("frete", lerCentavos);
+  const margemAvista = lerCampo("margem-avista", lerPercentual);
+  const margemAprazo = lerCampo("margem-aprazo", lerPercentual);
+  const selecao = elemento("aliquota").value;
+  const personalizada = selecao === "personalizada";
+  elemento("campo-aliquota-personalizada").hidden = !personalizada;
+  const aliquota = personalizada
+    ? lerCampo("aliquota-personalizada", lerAliquota)
+    : Number(selecao);
+  const base = lerCampo("base", lerPercentual);
+  const total = produto + ipi + frete;
+  const subtotal = produto > 0 && Number.isSafeInteger(total) ? total / 100 : NaN;
+  let imposto = NaN;
+  if (Number.isFinite(subtotal) && aliquota === 0) imposto = 0;
+  else if (aliquota !== null && base !== null) imposto = subtotal * (1 + base / 100) * (aliquota / 100);
+  const custo = Math.ceil(subtotal + imposto);
+
+  let erro = "";
+  if ([produto, frete].some(Number.isNaN)) erro = "Confira os valores em reais. Exemplo: 1.250,50.";
+  else if (Number.isNaN(aliquotaIpi)) erro = "Informe a alíquota do IPI entre 0% e 100%.";
+  else if (produto === 0) erro = "O valor do produto precisa ser maior que zero.";
+  else if (!Number.isSafeInteger(total)) erro = "O custo informado é maior do que o limite da calculadora.";
+  else if (aliquota === null || Number.isNaN(aliquota)) erro = "Informe uma alíquota entre 0% e 100%.";
+  else if (aliquota !== 0 && !Number.isFinite(base)) erro = "Preencha a base em porcentagem.";
+  else if ([margemAvista, margemAprazo].some(Number.isNaN)) erro = "Informe a margem em porcentagem.";
+
+  elemento("erro").textContent = erro;
+  exibir("custo", custo);
+  const avista = margemAvista === null ? NaN : calcularAvista(custo, margemAvista);
+  const aprazo = margemAprazo === null ? NaN : calcularAprazo(custo, margemAprazo);
+  exibir("avista", avista);
+  exibir("aprazo", aprazo);
+  elemento("copiar").disabled = !Number.isFinite(avista) || !Number.isFinite(aprazo);
+  elemento("copia-estado").textContent = "";
+  elemento("texto-precos").hidden = true;
+}
+
+async function copiarPrecos() {
+  const texto = "À vista: " + elemento("avista").textContent.replace(/\u00a0/g, " ") +
+    "\nA prazo: " + elemento("aprazo").textContent.replace(/\u00a0/g, " ");
+  const campo = elemento("texto-precos");
+  const estado = elemento("copia-estado");
+  try {
+    await navigator.clipboard.writeText(texto);
+    campo.hidden = true;
+    estado.textContent = "Preços copiados.";
+  } catch {
+    campo.value = texto;
+    campo.hidden = false;
+    campo.select();
+    estado.textContent = "Pressione Ctrl+C ou use a opção Copiar do navegador.";
+  }
+}
+
+const formulario = elemento("calculadora");
+formulario.addEventListener("input", atualizar);
+formulario.addEventListener("submit", (evento) => evento.preventDefault());
+elemento("copiar").addEventListener("click", copiarPrecos);
+atualizar();
+  </script>
+</body>
+</html>
